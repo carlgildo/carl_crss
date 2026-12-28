@@ -1,0 +1,17 @@
+Cinema Reservation and Snack System - Bug Fix Notes
+Date: 2026-12-22
+
+Fixes applied from the user's six-item bug report:
+1. Snack order expiry timestamps are now created and compared using SQLite localtime, with a 30-minute expiry.
+2. Ticket refund requests now keep the booking PAID and keep its seats claimed while REVIEW_REQUIRED. Approval changes the booking to CANCELLED, marks the refund REFUNDED, and releases seats in one transaction. Rejection marks REJECTED and leaves the paid ticket and seat claims intact. Pending review is protected from automatic NO_SHOW conversion.
+3. Ticket and snack sales date filters use date(paid_at,'localtime') so SQLite UTC timestamps are grouped by local calendar date.
+4. Ticket payment no longer overwrites bookings.total_amount with the discounted amount. The original ticket subtotal remains on the booking; the discounted payable amount and discount are stored in ticket_payments.amount and discount_amount.
+5. cancelWalkInPendingBooking now rolls back on SQL and runtime failures and restores auto-commit safely.
+6. RoleDashboard catches other RuntimeException instances around role actions, reports the error, and keeps the session active.
+
+Verification performed in this environment:
+- Java 17 source compilation: PASS (javac --release 17).
+- ZIP archive integrity: to be checked after packaging.
+- Full Maven/JDBC integration tests: NOT RUN; Maven and the SQLite JDBC driver are not installed in this environment.
+
+Before using this ZIP with an existing database, make a backup of the .db file. Run the included TEST_GUIDE.txt in IntelliJ with Maven dependencies available.

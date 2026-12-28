@@ -1,0 +1,37 @@
+VERIFICATION REPORT — CASHIER REGISTRATION / WALK-IN COUNTER EDITION
+
+Base project inspected: CinemaReservationAndSnackSystem_WalkIn_Counter_Updated.zip
+Target language level: Java 17
+
+Changes made for the current requirements:
+- Restored public registration for CASHIER applicants only. Registration creates CASHIER/PENDING; Admin can approve or reject.
+- Removed Customer registration and all customer login/online booking/online snack-order menu paths. The internal walkin_customer record remains INACTIVE and is used only to attach counter transactions.
+- Simplified Admin menu numbering and removed duplicate top-level staff creation; Admin creates Manager/Cashier accounts inside Staff Account Management.
+- Preserved default Admin password on restart using INSERT OR IGNORE; added current-password verification for password changes.
+- Registration, approval/rejection, failed login, password changes, log clearing, cashier sales, receipt reprints, snack voids, and refund decisions are audit-logged where applicable.
+- Added explicit product restocking and low-stock warning on Manager login (stock <= 5).
+- Added sales-by-cashier reports for ticket and snack payments, sales-by-movie, date filters, and seat occupancy reporting.
+- Added screen number to showtimes and same-screen overlap validation using movie duration plus 15-minute turnover.
+- Seat map distinguishes OO (available), HD (held), and PD (paid); database seat claims prevent duplicate seat sales.
+- Ticket refund requests require a reason, persist it, release seats, and move to REVIEW_REQUIRED for Manager/Admin review.
+- Senior/PWD discount validation requires exactly 20% and a recorded verified-ID reference.
+- Cashier GCash payment requires exact amount and a non-duplicate reference number for both ticket and snack payments.
+- Added My Sales Today, receipt reprint, and cashier snack-order void before handover. Voiding restores stock and marks the snack payment VOIDED.
+- Unpaid snack orders can be cancelled and expire after 30 minutes; stock is deducted only after successful payment.
+- Added schema ensure-column migrations for screen_no, refund_reason, snack payment reference/status, and other previously supported fields.
+- Updated README and TEST_GUIDE to reflect cashier registration and physical walk-in operations.
+
+Checks actually executed in this environment:
+- `javac --release 17` compilation of all main Java source files: PASSED.
+- PasswordHasher and SeatValidator standalone smoke checks: PASSED.
+- SQLite screen-overlap SQL behavior checks using Python's SQLite engine: PASSED.
+- ZIP integrity check after packaging: PASSED.
+
+Checks NOT executed in this environment:
+- Maven is not installed here; `mvn clean test` was not run.
+- SQLite JDBC driver is not available here; full Java database initialization, migrations, and end-to-end console transactions were not executed.
+- The actual system must still be tested in IntelliJ on the target Windows computer with JDK 17+, Maven dependencies, and SQLite JDBC available. Follow TEST_GUIDE.txt.
+- GCash is manually verified by the cashier; there is no live GCash API integration.
+- TXT receipts are generated/reprinted; no physical printer integration is included.
+
+Do not describe this version as fully end-to-end verified until the database-backed tests in TEST_GUIDE.txt pass on the target computer.

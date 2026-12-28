@@ -1,0 +1,14 @@
+CINEMA TICKET RECEIPT
+Transaction time: 2026-12-22T22:50:52.503004300
+Booking: CRS-C57AE7C2
+Movie: Avengers: Doomsday
+Showtime: 2026-12-24 11:00
+Seats: A12
+Subtotal: 500.0
+Discount: SENIOR_PWD_20 100.0 | ID: 02211
+Total: 400.0
+Payment: CASH
+Reference: N/A
+Cash received: 500.0
+Change: 100.0
+Cashier: carl1

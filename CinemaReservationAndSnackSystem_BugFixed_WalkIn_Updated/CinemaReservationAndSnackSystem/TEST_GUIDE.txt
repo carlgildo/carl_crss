@@ -1,0 +1,73 @@
+CINEMA RESERVATION AND SNACK SYSTEM — TEST GUIDE
+Walk-in Counter Edition (Cashier Registration / Admin Approval)
+
+A. BUILD / START
+[ ] Open the folder containing pom.xml in IntelliJ IDEA as a Maven project.
+[ ] Use JDK 17 or later and allow Maven dependencies to load.
+[ ] Run: mvn clean test
+[ ] Run: mvn exec:java (or run com.cinema.Main from IntelliJ).
+[ ] First Admin login: admincrss / admincrss.
+[ ] Change Admin password, close/reopen the app, and confirm the changed password still works.
+
+B. CASHIER REGISTRATION / ADMIN
+[ ] Startup has Staff Login, Register as Cashier, and Exit only.
+[ ] Cashier registration creates CASHIER/PENDING; pending account cannot log in.
+[ ] Admin can view pending Cashier registrations and Approve or Reject them.
+[ ] Approved Cashier can log in; Rejected Cashier cannot log in.
+[ ] Admin can directly create Manager/Cashier accounts and manage staff status.
+[ ] Admin can view all users, audit logs, and failed login attempts.
+[ ] Clearing logs records LOGS_CLEARED after deletion.
+[ ] Admin can manage products/snacks, movies and showtimes, and review refund requests.
+
+C. MANAGER
+[ ] Manager sees low-stock alert after login for products with stock <= 5.
+[ ] Manager can add/view/update/delete products and use separate Restock Product.
+[ ] Manager can add/view/update/cancel movies and showtimes as permitted by existing bookings.
+[ ] Manager assigns a screen number; two movies cannot overlap on the same screen (movie duration + 15-minute turnover).
+[ ] Manager can filter sales by date, view ticket/snack sales per cashier, sales per movie, and low-stock products.
+[ ] Manager can review refund requests and record REFUNDED or REJECTED decisions.
+
+D. CASHIER — WALK-IN TICKETS
+[ ] Cashier selects movie, showtime, screen, and seats at the counter.
+[ ] Seat map displays OO available, HD held, and PD paid seats; occupancy counts are shown.
+[ ] Same seat cannot be sold twice for the same showtime; multiple seats can be sold in one booking.
+[ ] Cash payment calculates change; insufficient payment is rejected.
+[ ] GCash requires exact amount and a unique reference number.
+[ ] Senior Citizen/PWD discount is exactly 20%, requires a verified ID reference, and is recorded.
+[ ] Successful ticket sale saves a TXT receipt under receipts/.
+[ ] Cashier can reprint a receipt by booking reference.
+[ ] Cashier can submit a ticket cancellation/refund request with a reason before showtime.
+[ ] Manager/Admin can review the refund request; showtime-passed requests are blocked.
+
+E. CASHIER — WALK-IN SNACKS
+[ ] Cashier selects snacks/drinks and quantities; quantity cannot exceed stock.
+[ ] Cash/GCash payment validation works; GCash requires exact amount and reference number.
+[ ] Stock decreases only after successful payment.
+[ ] Cancelling an unpaid order does not deduct stock.
+[ ] Pending snack orders expire after 30 minutes.
+[ ] Cashier can void a paid snack order before handover; stock is restored and payment status becomes VOIDED.
+[ ] Snack TXT receipt is generated and can be reprinted by SNACK-order reference.
+[ ] My Sales Today displays cashier's ticket and snack cash/GCash totals.
+
+F. SECURITY / DATABASE
+[ ] Existing Admin password is not reset at each startup.
+[ ] Admin/Manager/Cashier can change their own password after entering the current password.
+[ ] Unknown username and wrong password attempts are logged with attempted username.
+[ ] `walkin_customer` is an internal INACTIVE account and cannot log in.
+[ ] Foreign-key enforcement is enabled for every SQLite connection.
+[ ] Existing database upgrades add missing columns without dropping existing records.
+
+G. UNIT TESTS
+[ ] PasswordHasherTest passes.
+[ ] SeatValidatorTest passes (multiple seats, duplicate seats, invalid seats).
+
+IMPORTANT
+This is a checklist, not a claim that every database-backed scenario has been executed here. Run it on the target Windows/IntelliJ computer before submission. GCash verification and actual refunds are manual staff actions; the app does not connect to payment providers. TXT receipts are generated; no physical printer integration is included.
+
+BUG-FIX REGRESSION CHECKS (2026-12-22)
+1. Create a pending snack order and verify expires_at is approximately 30 minutes ahead in local machine time; confirm it expires only after the deadline.
+2. Submit a refund request for a paid ticket before showtime. Verify booking status remains PAID, refund_status is REVIEW_REQUIRED, and seats remain unavailable. Approve it: verify status CANCELLED, refund_status REFUNDED, and seats become available. Repeat with a second booking and reject it: verify status remains PAID, refund_status REJECTED, and seats remain unavailable.
+3. Record a payment close to midnight and verify My Sales Today follows the local calendar date.
+4. Pay a ticket using a discount. Verify bookings.total_amount remains the original subtotal and ticket_payments.amount/discount_amount contain the payable amount/discount.
+5. Cancel an unpaid walk-in booking and verify the booking is CANCELLED and its seat claims are deleted. Force a database error during cancellation in a test database and verify the transaction rolls back.
+6. Trigger an invalid role action and verify the dashboard prints an error and remains open.
